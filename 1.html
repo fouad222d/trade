@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Roadmap Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
+
+body {margin:0;padding:0;font-family:'Montserrat',sans-serif;background:radial-gradient(circle at top,#0c0f12,#000);color:#e0e0e0;overflow-x:hidden;}
+h1{text-align:center;margin:20px 0;color:#00ffb3;text-shadow:0 0 15px #00ffb3;}
+.container{width:90%;max-width:1000px;margin:20px auto;}
+.progress-container{background:#111;border:1px solid #00ffb3;border-radius:12px;padding:15px;margin-bottom:20px;box-shadow:0 0 20px rgba(0,255,179,0.3);}
+.progress-container h3{margin-top:0;color:#00ffb3;}
+.progress-bar{width:100%;background:#222;border-radius:12px;overflow:hidden;height:30px;margin-top:10px;position:relative;}
+.progress-bar-inner{height:100%;width:0%;background:#00ffb3;text-align:center;color:#000;font-weight:bold;line-height:30px;transition:width 0.8s ease;}
+.form-container{background:#111;border:1px solid #00ffb3;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 0 20px rgba(0,255,179,0.2);}
+.form-container input,.form-container select,.form-container textarea{width:100%;margin:8px 0;padding:8px;border-radius:8px;border:1px solid #00ffb3;background:#000;color:#fff;}
+button{background:#00ffb3;border:none;color:#000;font-weight:bold;padding:10px 15px;border-radius:10px;cursor:pointer;margin-top:10px;transition:0.3s;}
+button:hover{background:#007a59;color:#fff;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #00ffb3;padding:8px;text-align:center;}
+th{background:#111;}td{background:#222;}td button{padding:5px 10px;font-size:0.9em;}
+.roadmap{position:relative;margin:50px 0;}
+.line{position:absolute;left:50%;width:6px;height:100%;background:linear-gradient(to bottom,#00ffb3,#007a59);transform:translateX(-50%);border-radius:4px;box-shadow:0 0 20px #00ffb3;}
+.step{position:relative;width:48%;padding:20px;margin:80px 0;background:rgba(20,20,20,0.6);border:1px solid #00ffb3;border-radius:15px;backdrop-filter:blur(6px);box-shadow:0 0 25px rgba(0,255,179,0.2);transition: transform 0.3s, box-shadow 0.3s, background 0.3s, opacity 0.8s;opacity:1;cursor:pointer;}
+.step.left { left:0; }
+.step.right { left:50%; }
+.step.active { background:#00ffb3;color:#000;border-color:#00ffb3; }
+.circle{position:absolute;top:50%;width:25px;height:25px;background:#00ffb3;border-radius:50%;transform:translateY(-50%);box-shadow:0 0 25px #00ffb3;}
+.left .circle{right:-12px;}.right .circle{left:-12px;}
+h2{margin:0 0 10px;font-size:1.3em;}
+p{margin:0;font-size:0.95em;line-height:1.5;}
+.glow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(0,255,179,0.1), transparent 40%);transition:background 0.1s ease;}
+.total-container{display:flex;justify-content:space-between;margin-top:10px;}
+.total-container div{background:#111;padding:10px;border-radius:10px;border:1px solid #00ffb3;width:48%;text-align:center;box-shadow:0 0 15px rgba(0,255,179,0.2);}
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+<h1>💰 Funded Account Dashboard</h1>
+<div class="container">
+
+<div class="progress-container">
+<h3>Progress to $100K:</h3>
+<div class="progress-bar">
+  <div class="progress-bar-inner" id="progressBar">0%</div>
+</div>
+</div>
+
+<div class="form-container">
+<h3>Add Trade</h3>
+<input type="date" id="tradeDate" />
+<input type="text" id="pair" placeholder="Pair (e.g., GOLD/USD)" />
+<input type="number" id="profit" placeholder="Profit/Loss ($)" />
+<select id="emotion">
+<option value="">Emotion</option>
+<option value="Confident">Confident</option>
+<option value="Fearful">Fearful</option>
+<option value="Greedy">Greedy</option>
+<option value="Calm">Calm</option>
+</select>
+<textarea id="reason" placeholder="Reason for trade"></textarea>
+<button onclick="addTrade()">Add Trade</button>
+</div>
+
+<div class="form-container">
+<h3>Add Payout</h3>
+<input type="number" id="payoutAmount" placeholder="Payout Amount ($)" />
+<button onclick="addPayout()">Add Payout</button>
+</div>
+
+<div class="total-container">
+<div>Total Payouts: $<span id="totalPayouts">0</span></div>
+<div>Total After Spending: $<span id="totalAfterSpending">0</span></div>
+</div>
+
+<table id="tradeTable">
+<thead>
+<tr>
+<th>Date</th><th>Pair</th><th>Profit ($)</th><th>Emotion</th><th>Reason</th><th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<table id="payoutTable">
+<thead>
+<tr>
+<th>Payout ($)</th><th>Spent ($)</th><th>After Spending ($)</th><th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<div class="roadmap">
+<div class="line"></div>
+<div class="step left" data-step="0"><div class="circle"></div><h2>🚀 $50K Funded</h2><p>Discipline and risk control.</p></div>
+<div class="step right" data-step="1"><div class="circle"></div><h2>📈 Phase 1 - 8%</h2><p>Focus on consistent small wins.</p></div>
+<div class="step left" data-step="2"><div class="circle"></div><h2>💡 Phase 2 - 5%</h2><p>Patience and confidence.</p></div>
+<div class="step right" data-step="3"><div class="circle"></div><h2>🎯 Fully Funded Live</h2><p>Trade real capital wisely.</p></div>
+<div class="step left" data-step="4"><div class="circle"></div><h2>💸 Scale to $75K</h2><p>Withdraw profits carefully.</p></div>
+<div class="step right" data-step="5"><div class="circle"></div><h2>🏦 $100K Bank</h2><p>Goal achieved. Celebrate smartly.</p></div>
+<div class="step left" data-step="6">
+  <div class="circle"></div>
+  <h2>🏎 Dream Car: M3CS</h2>
+  <p>Goal: Buy your dream car!</p>
+  <img src="https://preview.redd.it/bmw-m3-cs-v0-s4gmakzor1dc1.jpg?width=1080&crop=smart&auto=webp&s=609ca0f2b7ba9a9ced2e3f95a44f8888eb761f3b" alt="M3CS" style="width:150px;margin-top:10px;border-radius:10px;box-shadow:0 0 15px #00ffb3;">
+</div>
+</div>
+
+<script>
+// Basic variables
+const progressBar=document.getElementById('progressBar');
+const tradeTableBody=document.querySelector('#tradeTable tbody');
+const payoutTableBody=document.querySelector('#payoutTable tbody');
+const totalPayoutsSpan=document.getElementById('totalPayouts');
+const totalAfterSpendingSpan=document.getElementById('totalAfterSpending');
+
+// Load trades
+let trades=JSON.parse(localStorage.getItem('trades'))||[];
+trades.forEach(trade=>insertTradeRow(trade));
+
+// Load payouts
+let payouts=JSON.parse(localStorage.getItem('payouts'))||[];
+let payoutProgress = payouts.reduce((sum, p) => sum + p.amount, 0);
+payouts.forEach(p=>insertPayoutRow(p));
+updateTotals();
+updateProgress(payoutProgress);
+
+// Add trade
+function addTrade(){
+  const date=document.getElementById('tradeDate').value;
+  const pair=document.getElementById('pair').value;
+  const profit=parseFloat(document.getElementById('profit').value);
+  const emotion=document.getElementById('emotion').value;
+  const reason=document.getElementById('reason').value;
+  if(!date||!pair||isNaN(profit)){alert('Fill all required fields!');return;}
+  const trade={date,pair,profit,emotion,reason};
+  trades.push(trade);
+  localStorage.setItem('trades',JSON.stringify(trades));
+  insertTradeRow(trade);
+  document.getElementById('pair').value=''; document.getElementById('profit').value=''; document.getElementById('emotion').value=''; document.getElementById('reason').value='';
+}
+
+// Insert trade row
+function insertTradeRow(trade){
+  const row=document.createElement('tr');
+  row.innerHTML=`<td>${trade.date}</td><td>${trade.pair}</td><td>${trade.profit}</td><td>${trade.emotion}</td><td>${trade.reason}</td><td><button onclick="deleteTrade(this)">Delete</button></td>`;
+  tradeTableBody.appendChild(row);
+}
+
+// Delete trade
+function deleteTrade(btn){
+  const row=btn.closest('tr');
+  const index=Array.from(tradeTableBody.rows).indexOf(row);
+  trades.splice(index,1);
+  localStorage.setItem('trades',JSON.stringify(trades));
+  row.remove();
+}
+
+// Add payout
+function addPayout(){
+  const payout=parseFloat(document.getElementById('payoutAmount').value);
+  if(isNaN(payout)||payout<=0){alert('Enter a valid payout');return;}
+  
+  payoutProgress += payout;
+  if(payoutProgress>100000)payoutProgress=100000;
+
+  const pObj={amount:payout,spent:0};
+  payouts.push(pObj);
+  localStorage.setItem('payouts',JSON.stringify(payouts));
+  localStorage.setItem('payoutProgress',payoutProgress);
+  
+  insertPayoutRow(pObj);
+  updateTotals();
+  updateProgress(payoutProgress);
+  document.getElementById('payoutAmount').value='';
+}
+
+// Insert payout row
+function insertPayoutRow(p){
+  const row=document.createElement('tr');
+  row.innerHTML=`<td>${p.amount}</td><td><input type="number" value="${p.spent}" onchange="updateSpent(this)"></td><td>${p.amount - p.spent}</td><td><button onclick="deletePayout(this)">Delete</button></td>`;
+  payoutTableBody.appendChild(row);
+}
+
+// Update spent and totals
+function updateSpent(input){
+  const row=input.closest('tr');
+  const index=Array.from(payoutTableBody.rows).indexOf(row);
+  payouts[index].spent=parseFloat(input.value)||0;
+  localStorage.setItem('payouts',JSON.stringify(payouts));
+  row.cells[2].innerText=(payouts[index].amount - payouts[index].spent).toFixed(2);
+  updateTotals();
+}
+
+// Delete payout
+function deletePayout(btn){
+  const row=btn.closest('tr');
+  const index=Array.from(payoutTableBody.rows).indexOf(row);
+  payoutProgress-=payouts[index].amount;
+  if(payoutProgress<0)payoutProgress=0;
+  payouts.splice(index,1);
+  localStorage.setItem('payouts',JSON.stringify(payouts));
+  localStorage.setItem('payoutProgress',payoutProgress);
+  row.remove();
+  updateTotals();
+  updateProgress(payoutProgress);
+}
+
+// Update totals
+function updateTotals(){
+  let total=0, afterSpending=0;
+  payouts.forEach(p=>{total+=p.amount; afterSpending+=p.amount-p.spent;});
+  totalPayoutsSpan.innerText=total.toFixed(2);
+  totalAfterSpendingSpan.innerText=afterSpending.toFixed(2);
+}
+
+// Update progress bar
+function updateProgress(amount){
+  const percent=Math.min((amount/100000)*100,100);
+  progressBar.style.width=percent+'%';
+  progressBar.innerText='$'+amount.toFixed(0);
+}
+
+// Glow mouse effect
+document.addEventListener('mousemove',e=>{
+  document.querySelector('.glow').style.setProperty('--x',e.clientX+'px');
+  document.querySelector('.glow').style.setProperty('--y',e.clientY+'px');
+});
+</script>
+</body>
+</html>
